@@ -1,0 +1,79 @@
+---
+export const prerender = true;
+
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { SITE_URL } from '../../types/config';
+
+const posts = (await getCollection('blog'))
+  .filter(post => !post.data.draft)
+  .sort((a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime());
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+---
+
+<Base
+  title="Blog"
+  description="Latest news, tips, and insights from the Oregon SMB Directory."
+  canonical={`${SITE_URL}/blog`}
+>
+  <div class="max-w-7xl mx-auto px-6 py-12">
+    
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold text-gray-900 mb-4">Oregon SMB Directory Blog</h1>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+        Latest news, tips, and insights for finding and growing local businesses across Oregon.
+      </p>
+    </div>
+
+    <!-- Posts Grid -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {posts.map(post => (
+        <article class="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden border border-gray-100">
+          <a href={`/blog/${post.slug}`}>
+            <div class="aspect-video bg-gray-200 overflow-hidden">
+              <img 
+                src={post.data.featuredImage} 
+                alt={post.data.title}
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+              />
+            </div>
+            <div class="p-6">
+              <div class="flex items-center gap-2 text-sm text-gray-500 mb-3">
+                <time datetime={post.data.publishedAt}>
+                  {formatDate(post.data.publishedAt)}
+                </time>
+                {post.data.tags.length > 0 && (
+                  <>
+                    <span class="text-gray-300">•</span>
+                    <span class="text-blue-600 font-medium">{post.data.tags[0]}</span>
+                  </>
+                )}
+              </div>
+              <h2 class="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
+                {post.data.title}
+              </h2>
+              <p class="text-gray-600 line-clamp-3">
+                {post.data.excerpt}
+              </p>
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    {posts.length === 0 && (
+      <div class="text-center py-12">
+        <p class="text-gray-500">No blog posts yet. Check back soon!</p>
+      </div>
+    )}
+
+  </div>
+</Base>

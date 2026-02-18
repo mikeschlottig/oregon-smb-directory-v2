@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import ListingsGrid from '../../components/islands/ListingsGrid';
+import { getListings } from '../../lib/db';
+import { CITIES, CITY_SLUGS, INDUSTRIES, INDUSTRY_LABELS, type City, type Industry } from '../../types';
+import { getIndustryImage } from '../../lib/r2';
+
+export const prerender = false;
+
+const { city: citySlug, industry: industrySlug } = Astro.params;
+
+const cityEntry = Object.entries(CITY_SLUGS).find(([_, slug]) => slug === citySlug);
+const city = cityEntry?.[0] as City | undefined;
+const industry = INDUSTRIES.includes(industrySlug as Industry) ? industrySlug as Industry : undefined;
+
+if (!city || !industry) {
+  return Astro.redirect('/404');
+}
+
+const db = Astro.locals.runtime.env.DB;
+const result = await getListings(db, { city, industry, limit: 20 });
+
+const pageTitle = `${INDUSTRY_LABELS[industry]} in ${city} | Oregon SMB Directory`;
+const pageDescription = `Find trusted ${INDUSTRY_LABELS[industry].toLowerCase()} in ${city}, Oregon. Browse verified local businesses with reviews, contact info, and more.`;
+const ogImage = getIndustryImage(industry);
+---
+
+<Base title={pageTitle} description={pageDescription} ogImage={ogImage}>
+  <section class="bg-gradient-to-b from-gray-900 to-gray-800 py-12">
+    <div class="max-w-7xl mx-auto px-6">
+      <nav class="flex items-center gap-2 text-sm text-gray-400 mb-4">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <span>/</span>
+        <a href={`/${citySlug}`} class="hover:text-white transition-colors">{city}</a>
+        <span>/</span>
+        <span class="text-gray-300">{INDUSTRY_LABELS[industry]}</span>
+      </nav>
+
+      <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">
+        {INDUSTRY_LABELS[industry]} in {city}
+      </h1>
+      <p class="text-gray-400 text-lg">
+        {result.total.toLocaleString()} {result.total === 1 ? 'business' : 'businesses'} found
+      </p>
+    </div>
+  </section>
+
+  <section class="py-10">
+    <div class="max-w-7xl mx-auto px-6">
+      <ListingsGrid
+        client:load
+        initialListings={result.businesses}
+        initialCursor={result.nextCursor}
+        city={city}
+        industry={industry}
+        total={result.total}
+      />
+    </div>
+  </section>
+</Base>

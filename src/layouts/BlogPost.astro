@@ -1,0 +1,149 @@
+---
+import type { BlogFrontmatter } from '../types/domain';
+import { SITE_URL, SITE_NAME } from '../types/config';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  frontmatter: BlogFrontmatter;
+  slug?: string;
+}
+
+const { frontmatter, slug } = Astro.props;
+
+const fullTitle = frontmatter.metaTitle ?? frontmatter.title;
+const description = frontmatter.metaDesc ?? frontmatter.excerpt;
+const canonicalUrl = `${SITE_URL}/blog/${slug}`;
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
+const shareUrl = canonicalUrl;
+const shareTitle = encodeURIComponent(frontmatter.title);
+---
+
+<Base
+  title={fullTitle}
+  description={description}
+  ogImage={frontmatter.featuredImage}
+  canonical={canonicalUrl}
+>
+  <article class="max-w-4xl mx-auto px-6 py-12">
+    
+    <!-- Header -->
+    <header class="mb-12">
+      <!-- Breadcrumb -->
+      <nav class="text-sm text-gray-500 mb-6">
+        <a href="/" class="hover:text-blue-600 transition-colors">Home</a>
+        <span class="mx-2">/</span>
+        <a href="/blog" class="hover:text-blue-600 transition-colors">Blog</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900">{frontmatter.title}</span>
+      </nav>
+
+      <!-- Title -->
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
+        {frontmatter.title}
+      </h1>
+
+      <!-- Meta -->
+      <div class="flex flex-wrap items-center gap-4 text-gray-600 mb-8">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold">
+            {frontmatter.author?.charAt(0) ?? 'O'}
+          </div>
+          <div>
+            <p class="font-medium text-gray-900">{frontmatter.author ?? 'Oregon SMB Directory'}</p>
+            <p class="text-sm text-gray-500">{formatDate(frontmatter.publishedAt)}</p>
+          </div>
+        </div>
+
+        {frontmatter.tags.length > 0 && (
+          <div class="flex gap-2 ml-auto">
+            {frontmatter.tags.map(tag => (
+              <span class="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <!-- Featured Image -->
+      <div class="aspect-video rounded-2xl overflow-hidden bg-gray-100 mb-8">
+        <img 
+          src={frontmatter.featuredImage} 
+          alt={frontmatter.title}
+          class="w-full h-full object-cover"
+        />
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="prose prose-lg max-w-none">
+      <slot />
+    </div>
+
+    <!-- Share Buttons -->
+    <div class="mt-12 pt-8 border-t border-gray-200">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Share this post</h3>
+      <div class="flex gap-4">
+        <a 
+          href={`https://twitter.com/intent/tweet?text=${shareTitle}&url=${shareUrl}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors text-gray-700"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          Twitter
+        </a>
+        <a 
+          href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors text-gray-700"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+          </svg>
+          LinkedIn
+        </a>
+        <a 
+          href={`mailto:?subject=${shareTitle}&body=Check out this article: ${shareUrl}`}
+          class="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors text-gray-700"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          Email
+        </a>
+      </div>
+    </div>
+
+    <!-- Author Bio -->
+    <div class="mt-12 p-8 bg-gray-50 rounded-2xl">
+      <div class="flex items-start gap-4">
+        <div class="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center text-white text-xl font-semibold flex-shrink-0">
+          {frontmatter.author?.charAt(0) ?? 'O'}
+        </div>
+        <div>
+          <h3 class="font-semibold text-gray-900 mb-1">
+            {frontmatter.author ?? 'Oregon SMB Directory'}
+          </h3>
+          <p class="text-gray-600 text-sm">
+            {frontmatter.author 
+              ? `Author at ${SITE_NAME}` 
+              : `${SITE_NAME} connects Oregon communities with trusted local businesses across the I-5 corridor and Southern Oregon.`}
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </article>
+</Base>

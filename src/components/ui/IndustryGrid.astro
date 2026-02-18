@@ -1,0 +1,104 @@
+---
+// ============================================================
+// ui/IndustryGrid.astro — Industry category cards
+// Hardcoded counts from live D1 (schema frozen)
+// Links to /medford/[industry] — most populous city as default
+// ============================================================
+
+import { INDUSTRIES, INDUSTRY_LABELS } from '../../types';
+import { getIndustryImage } from '../../lib/r2';
+
+// Hardcoded from live D1
+const INDUSTRY_COUNTS: Record<string, number> = {
+  'general-contractors': 686,
+  'real-estate':         590,
+  'legal-services':      407,
+  'plumbers':            266,
+  'roofers':             245,
+  'electricians':        227,
+};
+
+// Industry-specific accent colors for visual variety
+const INDUSTRY_COLORS: Record<string, string> = {
+  'general-contractors': 'from-amber-900/80',
+  'real-estate':         'from-blue-900/80',
+  'legal-services':      'from-slate-900/80',
+  'plumbers':            'from-cyan-900/80',
+  'roofers':             'from-red-900/80',
+  'electricians':        'from-yellow-900/80',
+};
+
+// Icons per industry (inline SVG paths)
+const INDUSTRY_ICONS: Record<string, string> = {
+  'general-contractors': 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  'real-estate':         'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10',
+  'legal-services':      'M3 6h18M3 12h18M3 18h18',
+  'plumbers':            'M12 22V12m-4-4V4M8 8C8 5.79 9.79 4 12 4s4 1.79 4 4v4',
+  'roofers':             'M3 12l9-9 9 9M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9',
+  'electricians':        'M13 2L3 14h9l-1 8 10-12h-9l1-8z',
+};
+---
+
+<section class="bg-gray-900 py-16">
+  <div class="max-w-7xl mx-auto px-6">
+
+    <!-- Section header -->
+    <div class="text-center mb-10">
+      <h2 class="text-3xl font-bold text-white mb-2">Browse by Industry</h2>
+      <p class="text-gray-400">Verified professionals across Oregon</p>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+      {INDUSTRIES.map(industry => (
+        <a
+          href={`/medford/${industry}`}
+          class="group relative overflow-hidden rounded-2xl aspect-[3/2] block focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+          aria-label={`Browse ${INDUSTRY_LABELS[industry]} in Oregon`}
+        >
+          <!-- Background image -->
+          <div
+            class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
+            style={`background-image: url('${getIndustryImage(industry)}'), linear-gradient(135deg, #1f2937, #111827);`}
+          />
+
+          <!-- Overlay: industry color + dark fade -->
+          <div class={`absolute inset-0 bg-gradient-to-t ${INDUSTRY_COLORS[industry] ?? 'from-gray-900/80'} via-black/30 to-transparent`} />
+
+          <!-- Content -->
+          <div class="absolute inset-0 flex flex-col justify-between p-4">
+
+            <!-- Icon -->
+            <div class="w-9 h-9 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center border border-white/20">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d={INDUSTRY_ICONS[industry] ?? 'M12 2L2 7l10 5 10-5-10-5z'} />
+              </svg>
+            </div>
+
+            <!-- Label + count -->
+            <div>
+              <h3 class="text-white font-bold text-lg leading-tight">
+                {INDUSTRY_LABELS[industry]}
+              </h3>
+              <p class="text-green-300 text-sm font-medium mt-0.5">
+                {INDUSTRY_COUNTS[industry].toLocaleString()} statewide
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Hover border glow -->
+          <div class="absolute inset-0 rounded-2xl border-2 border-transparent group-hover:border-green-500/50 transition-all duration-300" />
+
+        </a>
+      ))}
+    </div>
+
+    <!-- CTA beneath grid -->
+    <p class="text-center text-gray-500 text-sm mt-8">
+      Browsing from a specific city?
+      <a href="/#cities" class="text-green-400 hover:text-green-300 font-medium transition-colors">Choose your city above →</a>
+    </p>
+
+  </div>
+</section>

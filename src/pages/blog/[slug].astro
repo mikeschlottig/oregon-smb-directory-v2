@@ -1,0 +1,28 @@
+---
+export const prerender = true;
+
+import { getCollection } from 'astro:content';
+import BlogPost from '../../layouts/BlogPost.astro';
+import type { BlogFrontmatter } from '../../types/domain';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts
+    .filter(post => !post.data.draft)
+    .map(post => ({
+      params: { slug: post.slug },
+      props: { post },
+    }));
+}
+
+interface Props {
+  post: { data: BlogFrontmatter; slug: string; body: string };
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+---
+
+<BlogPost frontmatter={post.data} slug={post.slug}>
+  <Content />
+</BlogPost>

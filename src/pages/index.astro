@@ -1,0 +1,60 @@
+---
+// ============================================================
+// pages/index.astro — Homepage
+// Static — prerendered at build time
+// Composed from: HeroSection + CityGrid + IndustryGrid
+// ============================================================
+
+import Base from '../layouts/Base.astro';
+import HeroSection from '../components/ui/HeroSection.astro';
+import CityGrid from '../components/ui/CityGrid.astro';
+import IndustryGrid from '../components/ui/IndustryGrid.astro';
+import { SITE_NAME, SITE_DESCRIPTION } from '../types';
+
+export const prerender = true;
+---
+
+<Base title={SITE_NAME} description={SITE_DESCRIPTION}>
+
+  <!-- Hero: R2 background + SearchBar island -->
+  <HeroSection />
+
+  <!-- City cards: anchor for quick-pick CTA links -->
+  <div id="cities">
+    <CityGrid />
+  </div>
+
+  <!-- Industry cards: dark section -->
+  <IndustryGrid />
+
+  <!-- Trust strip -->
+  <section class="py-12 bg-white border-t border-gray-100">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+      <p class="text-sm font-semibold uppercase tracking-widest text-gray-400 mb-6">
+        Trusted across Southern Oregon
+      </p>
+      <div class="flex flex-wrap justify-center items-center gap-10 text-gray-500">
+        <div class="text-center">
+          <div class="text-3xl font-extrabold text-gray-900">2,427</div>
+          <div class="text-xs text-gray-400 mt-1 uppercase tracking-wide">Verified Listings</div>
+        </div>
+        <div class="w-px h-10 bg-gray-200 hidden sm:block" aria-hidden="true" />
+        <div class="text-center">
+          <div class="text-3xl font-extrabold text-gray-900">6</div>
+          <div class="text-xs text-gray-400 mt-1 uppercase tracking-wide">Oregon Cities</div>
+        </div>
+        <div class="w-px h-10 bg-gray-200 hidden sm:block" aria-hidden="true" />
+        <div class="text-center">
+          <div class="text-3xl font-extrabold text-gray-900">6</div>
+          <div class="text-xs text-gray-400 mt-1 uppercase tracking-wide">Industries</div>
+        </div>
+        <div class="w-px h-10 bg-gray-200 hidden sm:block" aria-hidden="true" />
+        <div class="text-center">
+          <div class="text-3xl font-extrabold text-gray-900">100%</div>
+          <div class="text-xs text-gray-400 mt-1 uppercase tracking-wide">Oregon Local</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</Base>

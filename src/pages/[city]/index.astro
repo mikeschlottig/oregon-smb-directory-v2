@@ -1,0 +1,101 @@
+---
+// ============================================================
+// pages/[city]/index.astro — City landing page
+// Static — prerendered at build time
+// ============================================================
+
+import Base from '../../layouts/Base.astro';
+import { getCityImage } from '../../lib/r2';
+import { CITIES, CITY_SLUGS, INDUSTRIES, INDUSTRY_LABELS } from '../../types';
+
+export const prerender = true;
+
+const BUSINESS_COUNTS: Record<string, number> = {
+  'Medford': 653,
+  'Portland': 494,
+  'Grants Pass': 407,
+  'Eugene': 320,
+  'Salem': 284,
+  'Roseburg': 248,
+};
+
+export function getStaticPaths() {
+  return CITIES.map((city) => ({
+    params: { city: CITY_SLUGS[city] },
+    props: { city },
+  }));
+}
+
+interface Props {
+  city: string;
+}
+
+const { city } = Astro.props;
+const citySlug = CITY_SLUGS[city as keyof typeof CITY_SLUGS] ?? city.toLowerCase();
+const cityImage = getCityImage(city);
+const businessCount = BUSINESS_COUNTS[city] ?? 0;
+const tagline = `Discover trusted local businesses in ${city}, Oregon — from electricians to real estate agents.`;
+const title = `${city} Local Business Directory | Oregon SMB`;
+---
+
+<Base title={title} description={tagline} ogImage={cityImage}>
+
+  <!-- Hero: City background + tagline -->
+  <section 
+    class="relative h-80 flex items-center justify-center bg-cover bg-center"
+    style={`background-image: url('${cityImage}')`}
+  >
+    <div class="absolute inset-0 bg-black/50"></div>
+    <div class="relative z-10 text-center text-white px-6">
+      <h1 class="text-5xl font-extrabold mb-4">{city}, Oregon</h1>
+      <p class="text-xl text-gray-100 max-w-2xl mx-auto">
+        {businessCount.toLocaleString()} local businesses ready to serve you
+      </p>
+    </div>
+  </section>
+
+  <!-- Industry grid: links to /{city}/{industry} -->
+  <section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="text-2xl font-bold text-gray-900 mb-8 text-center">
+        Browse by Industry in {city}
+      </h2>
+      
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        {INDUSTRIES.map((industry) => (
+          <a
+            href={`/${citySlug}/${industry}`}
+            class="flex flex-col items-center justify-center p-6 bg-gray-50 rounded-xl border border-gray-200 hover:border-blue-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
+          >
+            <span class="text-lg font-semibold text-gray-900 text-center">
+              {INDUSTRY_LABELS[industry]}
+            </span>
+            <span class="text-sm text-gray-500 mt-1">View listings</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA strip -->
+  <section class="py-12 bg-blue-600">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+      <h3 class="text-2xl font-bold text-white mb-4">
+        Need help finding a business in {city}?
+      </h3>
+      <p class="text-blue-100 mb-6">
+        Use our search to find exactly what you're looking for.
+      </p>
+      <button
+        class="inline-flex items-center gap-2 bg-white text-blue-600 font-semibold px-6 py-3 rounded-lg hover:bg-gray-100 transition-colors"
+        onclick="document.getElementById('search-modal')?.classList.remove('hidden')"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        Search {city} Businesses
+      </button>
+    </div>
+  </section>
+
+</Base>
